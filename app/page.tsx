@@ -3,9 +3,14 @@
 import { useState, useEffect } from "react";
 import { Trash2 } from "lucide-react";
 
+type Log = {
+  date: string;
+  text: string;
+};
+
 export default function Home() {
   const [condition, setCondition] = useState("");
-  const [logs, setLogs] = useState([]);
+  const [logs, setLogs] = useState<Log[]>([]);
 
   useEffect(() => {
     const savedLogs = localStorage.getItem("healthLogs");
@@ -15,7 +20,7 @@ export default function Home() {
   }, []);
 
   function saveLog() {
-    if (condition.trim() === "") return;
+    if (condition === "") return;
 
     const now = new Date();
 
@@ -31,7 +36,7 @@ export default function Home() {
 
     const datetime = `${date} ${time}`;
 
-    const newLogs = [{ date: datetime, text: condition }, ...logs];
+    const newLogs: Log[] = [{ date: datetime, text: condition }, ...logs];
 
     setLogs(newLogs);
     localStorage.setItem("healthLogs", JSON.stringify(newLogs));
@@ -39,7 +44,7 @@ export default function Home() {
     setCondition("");
   }
 
-  function deleteLog(index) {
+  function deleteLog(index: number) {
     const newLogs = logs.filter((_, i) => i !== index);
     setLogs(newLogs);
     localStorage.setItem("healthLogs", JSON.stringify(newLogs));
@@ -61,9 +66,7 @@ export default function Home() {
             value={condition}
             onChange={(e) => setCondition(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                saveLog();
-              }
+              if (e.key === "Enter") saveLog();
             }}
             placeholder="現在の体調は？"
             className="flex-1 rounded-xl border border-gray-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-400 transition"
